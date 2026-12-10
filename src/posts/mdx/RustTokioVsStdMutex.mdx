@@ -308,7 +308,8 @@ impl Verifier {
     // acquire the tokio refresh lock
     let _refresh_lock = self.refresh_lock.lock().await;
 
-    // if the refresh id has changed, the key set has already been updated. Return early.
+    // if the refresh id has changed, the key set has already been 
+    // updated. Return early.
     let current_id = { self.key_set.lock().unwrap().refresh_id };
     if current_id != old_id {
       return Ok(());
