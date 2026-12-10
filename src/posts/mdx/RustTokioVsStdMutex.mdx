@@ -6,9 +6,7 @@
 
 !author Phillip Diffley
 
-!canonical https://pdiffley.dev/blog/rust_tokio_vs_std_mutex/
-
-!snippet If you ask what mutex you should use in Rust, the justifications often center around performance, but there is more to it than that. 
+!snippet Back when I made my first web application in Rust, I had to choose between Rust's std mutex and the Tokio mutex for storing some shared state. Discussions I saw primarily pointed to performance as a reason to default to the std mutex. I completely ignored that advice and used the Tokio mutex. Then I ran into some other problems.
 
 ### !!sections top
 
@@ -244,7 +242,7 @@ async fn main() {
 }
 ```
 
-The line `tokio::spawn(async move { fails().await });` fails with the error `future created by async block is not 'Send'`. This error is a bit more helpful than the axum error. The compiler also gives a helpful note that holding the std mutex guard over an await is what is making the future `!Send`, "not Send". This is probably all someone wants to know when they encounter this error in their codebase, but it is also like saying grass is green because it is [filled with green stuff](https://xkcd.com/1818). To get a deeper understanding of what is happening here, we need to understand the details of two Rust features, the `Send` trait and futures.
+The line `tokio::spawn(async move { fails().await });` fails with the error `future created by async block is not 'Send'`. This error is a bit more helpful than the axum error. The compiler also gives a helpful note that holding the std mutex guard over an await is what is making the future `!Send` ("not Send"). This is probably all someone wants to know when they encounter this error in their codebase, but it is also like saying leaves are green because they are [filled with green stuff](https://xkcd.com/1818). To get a deeper understanding of what is happening here, we need to understand the details of two Rust features, the `Send` trait and futures.
 
 ### A quick peek under the hood
 
@@ -341,9 +339,7 @@ When the refresh function is called, we first get the current `refresh_id` and t
 
 ### Conclusion
 
-Since holding a mutex lock over an await boundary is something you want to avoid in most use cases, the std mutex preventing that makes it a preferable default over the Tokio mutex. By making a small linter update (and running clippy in our editor and CI/CD pipeline), we enforce the std mutex never being held over an await. we can draw a hard line between the std mutex, which cannot be held over an await and the Tokio mutex which can, and use each in in it's appropriate circumstance. In the end the reason for defaulting to `std::sync::Mutex` is less about performance, and more about the Rust ecosystem trying (again) to stop you from shooting yourself in the foot. And when you need to switch to the Tokio mutex it is immediately apparent. 
-
-Kablam.
+Since holding a mutex lock over an await boundary is something you want to avoid in most use cases, the std mutex's behavior makes it a preferable default over the Tokio mutex. By making a small linter update (and running clippy in your editor and CI/CD pipeline), you can draw a hard line between the std mutex &mdash; which cannot be held over an await &mdash; and the Tokio mutex &mdash; which can &mdash; and use each appropriately. In the end, the reason for defaulting to `std::sync::Mutex` is less about performance and more about the Rust ecosystem trying (again) to stop you from shooting yourself in the foot.
 
 ### Footnotes
 
