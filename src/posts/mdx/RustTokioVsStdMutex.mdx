@@ -286,6 +286,7 @@ It's worth noting that as of the time of this writing both the nightly `must_not
 
 The two checks above allow us to set a hard line between mutexes that can and cannot be held over an await, making holding a std mutex over an await an immediate error. The error will always activate, will show up where the problem occurs, and provides a useful error message to boot. This lets us use the std mutex by default, and when you should use Tokio's async mutex, the need will be clear.
 
+### !!sections tokios_mutex_is_still_useful
 ### Tokio's mutex is still useful!
 
 But when should you use an async mutex? One example is request coalescing. I wrote a webhook auth library recently (it's called [Correct Hooks](https://github.com/handlewithcarecollective/correct-hooks), it's awesome, and you should check it out). One part of the library is responsible for retrieving and refreshing key sets from a known endpoint. The events that trigger this refresh can and likely will happen repeatedly in a short burst. If a refresh request is already in progress when another refresh is triggered, the library shouldn't send another http request. The results of the refresh that is already in progress are sufficient, and we would like the secondary refresh to use those results as its own. This is a great time to use an async mutex. Here is a slimmed down example.
