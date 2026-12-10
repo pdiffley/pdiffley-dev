@@ -1,4 +1,4 @@
-name: docs
+name: blog
 
 on:
   push:
@@ -6,34 +6,35 @@ on:
       - main
 
 jobs:
-  build-docs:
+  build-blog:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
 
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6
 
-      - uses: pnpm/action-setup@v6
-
       - uses: actions/setup-node@v6
         with:
           node-version: 24.x
 
+      - name: Enable corepack
+        run: |
+          npm i -g corepack
+          corepack enable
+
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter "@pitter-patter/docs..."
+        run: yarn install --immutable
 
       - name: Build
-        run: pnpm run build:docs
+        run: yarn build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: packages/docs/.output/public/
+          path: out/
 
   deploy-demo:
     runs-on: ubuntu-latest

@@ -4,9 +4,8 @@ import { remarkCodeHike, recmaCodeHike, CodeHikeConfig } from "codehike/mdx";
 
 const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
-  async redirects() {
-    return [{ source: "/blog", destination: "/", permanent: true }];
-  },
+  output: "export",
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": {
