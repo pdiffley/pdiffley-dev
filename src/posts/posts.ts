@@ -1,11 +1,12 @@
 import { parseRoot } from "codehike/blocks";
 import { Schema } from "./schema";
-// import HelloWorld from "./mdx/HelloWorld.mdx";
+import RustTokioVsStdMutex from "./mdx/RustTokioVsStdMutex.mdx";
 
 // Register new posts here: import the .mdx file and add a parseRoot call.
 export function getPosts() {
-  return [];
-  // return [parseRoot(HelloWorld, Schema)];
+  return [
+    parseRoot(RustTokioVsStdMutex, Schema),
+  ];
 }
 
 export type Post = ReturnType<typeof getPosts>[number];
