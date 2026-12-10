@@ -6,8 +6,8 @@
 }
 
 @theme {
-  /* --font-prose: var(--font-vollkorn), serif; */
-  --font-prose: var(--font-inter), serif;
+  --font-prose: var(--font-vollkorn), serif;
+  /* --font-prose: var(--font-inter), serif; */
 
   /* colors (from cloudburst_website) */
   --color-grey-100: rgb(251, 251, 252);
@@ -52,7 +52,7 @@
 }
 
 @utility w-page {
-  width: 40rem;
+  width: 41rem;
 }
 
 @theme inline {
