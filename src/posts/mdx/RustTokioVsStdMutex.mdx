@@ -187,6 +187,8 @@ Now we only briefly lock the mutex to retrieve the cheaply cloneable client and 
 
 Since holding any mutex over an await is something you usually want to avoid, your default choice of mutex failing to compile when you do that is a good thing. But the std mutex is still a little bit less than ideal here. 
 
+### !!sections std_mutex_weird
+
 ### The std mutex is acting a litttle weird
 
 For one, the error we received leaves something to be desired. The problem occurs where we hold the mutex over an await, but the error appears where we set the endpoint's handler, and the error message was not particularly helpful for figuring out the issue. Also, holding a std mutex over an await doesn't *always* produce a compilation error, and when it doesn't, the results at runtime are pretty bad.
@@ -256,6 +258,7 @@ As far as the compiler is concerned there is nothing inherently wrong with havin
 
 Putting all that together, the std mutex guard drunkenly stumbles into giving us a compiler error often, but not all of the time and frequently with a somewhat confusing error message. It would be much better if the compiler would consider holding a std mutex lock over an await to intrinsically be an error and flag it at the site it occurs. Fortunately, there are two ways we can tell it to do that!
 
+### !!sections std_mutex_better
 ### Making the std mutex a bit better
 
 If you are using the Rust nightly toolchain, there is actually a compiler check that is already applied to std mutex guards, `must_not_suspend`, that throws a direct error when a guard is held over an await, but it is off by default. You can enable the check by adding  
